@@ -6,12 +6,12 @@ from src.schemas.cities import CityCreate, CityRead, CityUpdate
 
 
 class CityMapper:
-    def to_read_schema(self, orm_obj: CityModel | Sequence[CityModel]) -> CityRead | list[CityRead]:
-        if isinstance(orm_obj, CityModel):
-            result = CityRead.model_validate(orm_obj)
-        else:
-            result = [CityRead.model_validate(obj) for obj in orm_obj]
-        return result
+    def to_read_one(self, orm_obj: CityModel) -> CityRead:
+        return CityRead.model_validate(orm_obj)
+
+
+    def to_read_many(self, orm_objs: Sequence[CityModel]) -> list[CityRead]:
+        return [CityRead.model_validate(obj) for obj in orm_objs]
 
 
     def to_create(self, dto: CityCreate) -> CityModel:

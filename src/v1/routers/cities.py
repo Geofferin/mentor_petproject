@@ -10,16 +10,14 @@ router = APIRouter(prefix="/cities", tags=["Города"])
 
 @router.get('/{city_id}', status_code=status.HTTP_200_OK)
 async def get_city(city_id: UUID, service: CityService = Depends(get_service_read)):
-    city = await service.get(city_id)
-    return city
+    return await service.get(city_id)
 
 @router.get('', status_code=status.HTTP_200_OK)
 async def get_cities(
-        offset: int = Query(default=0, ge=0, description='Пропуск первых n записей'),
         limit: int = Query(default=10, gt=0, le=100, description='Кол-во записей на странице'),
+        cursor: UUID | None = Query(default=None, description='id последнего города предыдущей страницы'),
         service: CityService = Depends(get_service_read)):
-    cities = await service.get_many(offset, limit)
-    return cities
+    return await service.get_many(limit, cursor)
 
 @router.post('', status_code=status.HTTP_201_CREATED)
 async def create_city(city_data: CityCreate, service: CityService = Depends(get_service_cud)):

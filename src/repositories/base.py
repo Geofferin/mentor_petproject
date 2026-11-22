@@ -19,22 +19,20 @@ class BaseRepository(Generic[ModelType]):
             .where(self.model.id == obj_id, self.model.is_deleted.is_(False)))
         return result.scalars().first()
 
-    async def get_all(self, offset: int, limit: int) -> Sequence[ModelType]:
-        result = await self.db.execute(
-            select(self.model)
-            .where(self.model.is_deleted.is_(False))
-            .offset(offset)
-            .limit(limit)
-            .order_by(self.model.created_at))
+    async def get_all(self, limit: int, after_id: UUID | None = None) -> Sequence[ModelType]:
+        query = select(self.model).where(self.model.is_deleted.is_(False))
+        if after_id:
+            query = query.where(self.model.id > after_id)
+        result = await self.db.execute(query.order_by(self.model.id).limit(limit))
         return result.scalars().all()
 
-    async def create(self, objs: list[ModelType]) -> list[ModelType]:
-        self.db.add_all(objs)
+    async def create(self, obj: ModelType) -> ModelType:
+        self.db.add(obj)
         await self.db.flush()
-        return objs
+        return obj
 
-    async def update(self, objs: list[ModelType]) -> None:
-        self.db.add_all(objs)
+    async def update(self, obj: ModelType) -> None:
+        self.db.add(obj)
         await self.db.flush()
 
     async def delete(self, obj_ids: list[UUID]) -> None:
