@@ -31,7 +31,7 @@ class CityService:
 
     async def create(self, city_data: CityCreate) -> CityRead:
         city_model = self.mapper.to_create(city_data)
-        new_city = (await self.repository.create(city_model))
+        new_city = await self.repository.create(city_model)
         return self.mapper.to_read_one(new_city)
 
 
