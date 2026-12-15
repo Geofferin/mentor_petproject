@@ -16,7 +16,7 @@ class UserModel(Base):
     username: Mapped[str] = mapped_column(String(256))
     email: Mapped[str] = mapped_column(String(256))
     role: Mapped[str] = mapped_column(String(64))
-    profile: Mapped['UserProfileModel | None'] = relationship(lazy='selectin', uselist=False)
+    profile: Mapped['UserProfileModel'] = relationship(lazy='selectin', uselist=False)
     created_at: Mapped[datetime.datetime] = mapped_column(server_default=text("TIMEZONE('utc', now())"))
     updated_at: Mapped[datetime.datetime] = mapped_column(onupdate=text("TIMEZONE('utc', now())"),
                                                           nullable=True)

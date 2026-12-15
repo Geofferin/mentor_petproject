@@ -24,10 +24,7 @@ class UserMapper:
 
         if new_dto.profile:
             profile_data = new_dto.profile.model_dump()
-            if not existing_obj.profile:
-                existing_obj.profile = UserProfileModel(**profile_data)
-            else:
-                for key, value in profile_data.items():
-                    setattr(existing_obj.profile, key, value)
+            for key, value in profile_data.items():
+                setattr(existing_obj.profile, key, value)
 
         return existing_obj
