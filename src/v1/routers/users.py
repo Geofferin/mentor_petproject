@@ -23,7 +23,7 @@ async def get_users(
 async def create_user(user_data: UserCreate, service: UserService = Depends(get_service_cud)):
     return await service.create(user_data)
 
-@router.put('/{user_id}', status_code=status.HTTP_204_NO_CONTENT)
+@router.put('/{user_id}')
 async def edit_user(
         user_id: UUID,
         user_data: UserUpdate,

@@ -25,34 +25,32 @@ class UserService:
         return self.mapper.to_read_one(user)
 
 
-    async def get_many(self, limit: int, cursor: UUID | None) -> list[UserRead]:
+    async def get_many(self, limit: int, cursor: UUID) -> list[UserRead]:
         users = await self.repository.get_all(limit, cursor)
         return self.mapper.to_read_many(users)
 
 
     async def create(self, user_data: UserCreate) -> UserRead:
         user_model = self.mapper.to_create(user_data)
-        new_user = await self.repository.create_user(user_model)
-        if not new_user:
+
+        user_id = await self.repository.create(user_model)
+        if user_id is None:
             raise ConflictError('User with this email already exists')
 
-        profile = user_model.profile
-        profile.user_id = new_user.id
-        await self.repository.create_profile(profile)
-
-        set_committed_value(new_user, 'profile', profile)
+        new_user = await self.repository.get_by_id(user_id)
         return self.mapper.to_read_one(new_user)
 
 
-    async def update(self, user_id: UUID, user_data: UserUpdate) -> None:
+    async def update(self, user_id: UUID, user_data: UserUpdate) -> UserRead:
         await self.repository.advisory_lock(str(user_id), user_data.email)
 
         if await self.repository.is_email_taken(user_data.email, user_id):
             raise ConflictError('User with this email already exists')
 
         existing_user = await self.get_existing(user_id)
-        updated_user = self.mapper.to_update(existing_user, user_data)
-        await self.repository.update(updated_user)
+        user_to_update = self.mapper.to_update(existing_user, user_data)
+        updated_user = await self.repository.update(user_to_update)
+        return self.mapper.to_read_one(updated_user)
 
 
     async def delete(self, user_id: UUID) -> None:

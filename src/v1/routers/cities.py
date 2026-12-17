@@ -23,7 +23,7 @@ async def get_cities(
 async def create_city(city_data: CityCreate, service: CityService = Depends(get_service_cud)):
     return await service.create(city_data)
 
-@router.put('/{city_id}', status_code=status.HTTP_204_NO_CONTENT)
+@router.put('/{city_id}')
 async def edit_city(
         city_id: UUID,
         city_data: CityUpdate,

@@ -24,7 +24,7 @@ class CompanyService:
         return self.mapper.to_read_one(company)
 
 
-    async def get_many(self, limit: int, cursor: UUID | None) -> list[CompanyRead]:
+    async def get_many(self, limit: int, cursor: UUID) -> list[CompanyRead]:
         companies = await self.repository.get_all(limit, cursor)
         return self.mapper.to_read_many(companies)
 
@@ -35,10 +35,11 @@ class CompanyService:
         return self.mapper.to_read_one(new_company)
 
 
-    async def update(self, company_id: UUID, company_data: CompanyUpdate) -> None:
+    async def update(self, company_id: UUID, company_data: CompanyUpdate) -> CompanyRead:
         existing_company = await self.get_existing(company_id)
-        updated_company = self.mapper.to_update(existing_company, company_data)
-        await self.repository.update(updated_company)
+        company_to_update = self.mapper.to_update(existing_company, company_data)
+        updated_company = await self.repository.update(company_to_update)
+        return self.mapper.to_read_one(updated_company)
 
 
     async def delete(self, company_id: UUID) -> None:

@@ -1,5 +1,5 @@
-from uuid import UUID
-from sqlalchemy import update, select, text
+from uuid import UUID, uuid4
+from sqlalchemy import update, select, text, literal
 from sqlalchemy.dialects.postgresql import insert
 
 from src.repositories.base import BaseRepository
@@ -13,18 +13,19 @@ EMAIL_LOCK_NAMESPACE = 2
 class UserRepository(BaseRepository[UserModel]):
     model = UserModel
 
-    async def create_user(self, obj: UserModel) -> UserModel | None:
-        result = await self.db.execute(
-            insert(UserModel)
-            .values(username=obj.username, email=obj.email, role=obj.role)
-            .on_conflict_do_nothing()
-            .returning(UserModel))
+    async def create(self, user: UserModel) -> UUID | None:
+        new_user = (insert(UserModel)
+                    .values(username=user.username, email=user.email, role=user.role)
+                    .on_conflict_do_nothing()
+                    .returning(UserModel.id)
+                    .cte('new_user'))
+        stmt = (insert(UserProfileModel)
+                .from_select(['id', 'user_id', 'fio', 'birth_date', 'gender'],
+                             select(literal(uuid4()), new_user.c.id, literal(user.profile.fio),
+                                    literal(user.profile.birth_date), literal(user.profile.gender)))
+                .returning(UserProfileModel.user_id))
+        result = await self.db.execute(stmt)
         return result.scalar_one_or_none()
-
-
-    async def create_profile(self, profile: UserProfileModel) -> None:
-        self.db.add(profile)
-        await self.db.flush()
 
 
     async def advisory_lock(self, user_id: str, email: str) -> None:

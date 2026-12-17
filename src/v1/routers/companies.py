@@ -23,7 +23,7 @@ async def get_companies(
 async def create_company(company_data: CompanyCreate, service: CompanyService = Depends(get_service_cud)):
     return await service.create(company_data)
 
-@router.put('/{company_id}', status_code=status.HTTP_204_NO_CONTENT)
+@router.put('/{company_id}')
 async def edit_company(
         company_id: UUID,
         company_data: CompanyUpdate,
