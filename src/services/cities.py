@@ -24,7 +24,7 @@ class CityService:
         return self.mapper.to_read_one(city)
 
 
-    async def get_many(self, limit: int, cursor: UUID | None) -> list[CityRead]:
+    async def get_many(self, limit: int, cursor: UUID) -> list[CityRead]:
         cities = await self.repository.get_all(limit, cursor)
         return self.mapper.to_read_many(cities)
 
@@ -35,10 +35,11 @@ class CityService:
         return self.mapper.to_read_one(new_city)
 
 
-    async def update(self, city_id: UUID, city_data: CityUpdate) -> None:
+    async def update(self, city_id: UUID, city_data: CityUpdate) -> CityRead:
         existing_city = await self.get_existing(city_id)
-        updated_city = self.mapper.to_update(existing_city, city_data)
-        await self.repository.update(updated_city)
+        city_to_update = self.mapper.to_update(existing_city, city_data)
+        updated_city = await self.repository.update(city_to_update)
+        return self.mapper.to_read_one(updated_city)
 
 
     async def delete(self, city_id: UUID) -> None:
