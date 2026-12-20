@@ -1,5 +1,4 @@
 from uuid import UUID
-from sqlalchemy.orm.attributes import set_committed_value
 
 from src.exceptions import NotFoundError, ConflictError
 from src.mappers.users import UserMapper
@@ -42,12 +41,13 @@ class UserService:
 
 
     async def update(self, user_id: UUID, user_data: UserUpdate) -> UserRead:
+        existing_user = await self.get_existing(user_id)
+
         await self.repository.advisory_lock(str(user_id), user_data.email)
 
         if await self.repository.is_email_taken(user_data.email, user_id):
             raise ConflictError('User with this email already exists')
 
-        existing_user = await self.get_existing(user_id)
         user_to_update = self.mapper.to_update(existing_user, user_data)
         updated_user = await self.repository.update(user_to_update)
         return self.mapper.to_read_one(updated_user)
