@@ -21,12 +21,11 @@ class BaseRepository(Generic[ModelType]):
         return result.scalars().first()
 
 
-    async def get_all(self, limit: int, cursor: UUID | None = None) -> Sequence[ModelType]:
+    async def get_all(self, limit: int, cursor: UUID) -> Sequence[ModelType]:
         query = select(self.model).where(self.model.is_deleted.is_(False))
-        if cursor:
-            created_at = (select(self.model.created_at).where(self.model.id == cursor).scalar_subquery())
-            query = query.where(
-                tuple_(self.model.created_at, self.model.id) > tuple_(created_at, cursor))
+        created_at = (select(self.model.created_at).where(self.model.id == cursor).scalar_subquery())
+        query = query.where(
+            tuple_(self.model.created_at, self.model.id) > tuple_(created_at, cursor))
         result = await self.db.execute(query.order_by(self.model.created_at, self.model.id).limit(limit))
         return result.scalars().all()
 
@@ -37,9 +36,10 @@ class BaseRepository(Generic[ModelType]):
         return obj
 
 
-    async def update(self, obj: ModelType) -> None:
+    async def update(self, obj: ModelType) -> ModelType:
         self.db.add(obj)
         await self.db.flush()
+        return obj
 
 
     async def delete(self, obj_ids: list[UUID]) -> None:

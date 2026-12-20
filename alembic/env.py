@@ -6,9 +6,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config
 from alembic import context
 from src.config import settings
 from src.models.base import Base
-from src.models.cities import CityModel
-from src.models.users import UserModel
-from src.models.stations import StationModel
+import src.models
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
